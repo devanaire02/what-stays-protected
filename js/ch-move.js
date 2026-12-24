@@ -1,24 +1,25 @@
-/* Chapter 1, The move: a 401(k) crosses to an IRA, and the roof over it changes. One picture for all six steps, drawn by
+/* Chapter 1, The move: a 401(k) crosses to an IRA, and the roof over it changes. One picture for all seven steps, drawn by
    js/draw.js; here are the words beside it, and what each step shows. */
 (() => {
   // What the picture shows at each step (HOUSES_VIEW in js/draw.js says what the numbers mean).
   const SHOWS = [
-    { claims: 1, move: 0, pass: 0, ira: 0, add: 0, federal: 0, through: 0 },
-    { claims: 1, move: .45, pass: 1, ira: 1, add: 0, federal: 0, through: 0 },
-    { claims: 1, move: 1, pass: 0, ira: 1, add: 0, federal: 0, through: 0 },
-    { claims: 1, move: 1, pass: 0, ira: 1, add: 1, federal: 0, through: 0 },
-    { claims: 1, move: 1, pass: 0, ira: 1, add: 1, federal: 1, through: 0 },
-    { claims: 1, move: 1, pass: 0, ira: 1, add: 1, federal: 0, through: 1 }
+    { claims: 1, move: 0, pass: 0, out: 0, ira: 0, add: 0, federal: 0, through: 0 },
+    { claims: 1, move: .45, pass: 1, out: 0, ira: 1, add: 0, federal: 0, through: 0 },
+    { claims: 1, move: .45, pass: 0, out: 1, ira: 1, add: 0, federal: 0, through: 0 },
+    { claims: 1, move: 1, pass: 0, out: 0, ira: 1, add: 0, federal: 0, through: 0 },
+    { claims: 1, move: 1, pass: 0, out: 0, ira: 1, add: 1, federal: 0, through: 0 },
+    { claims: 1, move: 1, pass: 0, out: 0, ira: 1, add: 1, federal: 1, through: 0 },
+    { claims: 1, move: 1, pass: 0, out: 0, ira: 1, add: 1, federal: 0, through: 1 }
   ];
   // The picture's own words (housesScene in js/draw.js says where each goes).
   const SAYS = {
     ...HOUSE_NAMES, federal: ['Federal law,', 'in a bankruptcy'],
-    way: ['A direct', 'rollover'], around: 'A check made out to you: out in the open for up to 60 days',
+    covered: { name: ['Direct', 'rollover'], check: 'Any check is made out to the IRA' }, open: { name: ['Indirect', 'rollover'], check: 'The check is made out to you' },
     falling: [[.055, 'A lawsuit'], [.235, 'A business debt'], [.52, 'A personal guarantee'], [.79, 'An unpaid loan']],
     through: [{ at: .1, words: 'The IRS' }, { at: .48, words: 'Divorce or support', low: true, stateDecides: true }, { at: .88, words: 'Federal fines' }]
   };
   // The steps that say what a state's law does. Their panel has the button for more about it.
-  const OF_STATE = [2, 3, 5];
+  const OF_STATE = [3, 4, 6];
   const TONES = { on: ' class="gold"', part: '', off: ' class="copper"' };
 
 
@@ -30,11 +31,15 @@
       fig('No limit', 'on what a 401(k) can hold out of an ordinary creditor’s reach.', 'gold') + statuteQuote(FED.plan.words, link(FED.plan.cite, FED.plan.url)) +
       `<p class="note">A plan that covers only an owner, or an owner and a spouse, isn’t under this federal rule; see ${fedCite('ownerOnly')}. State law may cover it instead.</p>`],
 
-    () => ['Rolling it over', 'The way it crosses matters.',
-      'In a direct rollover, the money goes from the plan to the IRA. Any check is made out to the IRA, not to you. <b>Cashed-out money can lose its cover</b> while it’s out.',
-      fig('20%', 'withheld for federal tax when the check is made out to you. A direct rollover has none.', 'copper') +
-      fig('60 days', 'to put all of it into the IRA, including the part that was withheld.') +
-      `<div class="src">${fedCite('withheld')}. A check made out to the IRA: ${fedCite('directCheck')}. Money withdrawn and left in a checking account: ${fedCite('cashedOut')}.</div>`],
+    () => ['A direct rollover', 'The plan pays the IRA, not you.',
+      'The money goes straight from the plan to the IRA. If there’s a check, <b>it’s made out to the IRA</b>, not to you.',
+      fig('0%', 'withheld for federal tax in a direct rollover.', 'gold') + statuteQuote(FED.directCheck.words, link(FED.directCheck.cite, FED.directCheck.url))],
+
+    s => ['An indirect rollover', 'The plan pays you, and a clock starts.',
+      'The check is made out to you, and you put the money into the IRA yourself. <b>Cashed-out money can lose its cover</b> while it’s out.',
+      fig('20%', 'withheld for federal tax when the check is made out to you.', 'copper') +
+      fig('60 days', 'to put all of it into the IRA, including the part that was withheld. The IRS calls this a 60-day rollover.', 'copper') + whileOut(s.rec) +
+      `<div class="src">${fedCite('withheld')}. Its name: ${fedCite('directCheck')}. Money withdrawn and left in a checking account: ${fedCite('cashedOut')}.</div>`],
 
     s => ['Inside your rollover IRA', 'Now your state is the roof.', s.say(s.rec.lines.ira),
       fig(...shortAnswer(s.code)) + statuteQuote(s.stateWords, statuteCite(s.rec)) +
@@ -71,6 +76,12 @@
     }
   ];
 
+  /* The few states whose law says it covers money that's out, on its way to a rollover. */
+  function whileOut(rec) {
+    const [says, name] = rec.lines.out ?? [], held = rec.cases.find(c => c.name === name);
+    return says ? `<p class="note">${says.replace(/\.$/, '')} (${held ? link(`${held.name}, ${held.cite}`, held.url) : statuteCite(rec)}).</p>` : '';
+  }
+
   /* What each kind of dollar gets, a row for each band of the roof. A limit can split a kind into two. */
   function bandRows(s) {
     if (!s.state.length) return '<p class="note">There’s no money in the IRA yet.</p>';
@@ -85,7 +96,8 @@
   function tells(s, step) {
     return [
       'A 401(k) drawn as a building. Claims fall on its roof, federal law, and stop there.',
-      'The money crosses from the 401(k) to an IRA next to it. A direct rollover goes through a covered way; a check made out to you goes outside.',
+      'A direct rollover: the money crosses from the 401(k) to an IRA next to it through a covered way, and claims stop on the cover. Any check is made out to the IRA.',
+      'An indirect rollover: the check is made out to you. The money crosses with no cover over it, and a claim can reach it.',
       s.amt.rollover ? `The rolled-over money is in an IRA under a new roof, ${briefName(s.rec)} law: ${bandsInWords(s, s.state.filter(b => b.kind === 'rollover'), false)}.`
         : `An IRA under a new roof, ${briefName(s.rec)} law, with no rolled-over money in it.`,
       `The IRA under ${briefName(s.rec)} law with what was added: ${bandsInWords(s, s.state)}.`,
@@ -122,7 +134,7 @@
 
   CHAPTERS.move = {
     id: 'move', title: 'The move',
-    steps: ['In the plan', 'The crossing', 'Under your state’s roof', 'With what you add', 'In a bankruptcy', 'What gets through'].map(label => ({ label })),
+    steps: ['In the plan', 'A direct rollover', 'An indirect rollover', 'Under your state’s roof', 'With what you add', 'In a bankruptcy', 'What gets through'].map(label => ({ label })),
     render
   };
 })();

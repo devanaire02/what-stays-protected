@@ -190,7 +190,10 @@ var STATES = {
   "lines": {
    "ira": "The federal roof stays with the plan. Alabama has its own statute, and it <b>names the rollover IRA</b>.",
    "addHead": "Alabama covers all three kinds of dollars.",
-   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. What falls outside is <b>money over the contribution limits</b>, with its earnings."
+   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. What falls outside is <b>money over the contribution limits</b>, with its earnings.",
+   "out": [
+    "Alabama’s statute keeps money being rolled over covered for at least 60 days after it’s paid out."
+   ]
   },
   "text": [
    [
@@ -1325,7 +1328,10 @@ var STATES = {
   "lines": {
    "ira": "The federal roof stays with the plan. Delaware has its own statute, and it covers <b>any account under the IRA sections</b> of the tax code.",
    "addHead": "Delaware covers all three kinds of dollars.",
-   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. The statute asks <b>whether it’s a retirement plan</b>, not where the dollars came from."
+   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. The statute asks <b>whether it’s a retirement plan</b>, not where the dollars came from.",
+   "out": [
+    "Delaware’s statute keeps money being rolled over covered for 60 days after it’s paid out."
+   ]
   },
   "text": [
    [
@@ -3150,7 +3156,11 @@ var STATES = {
    "ira": "The federal roof stays with the plan. Maryland covers an IRA, and a bankruptcy court held that <b>a rollover from a plan is covered too</b>.",
    "addHead": "Maryland sorts contributions by the deduction.",
    "add": "Contributions you could deduct are covered, with their growth. The part you couldn’t deduct isn’t, so <b>records matter</b> once it’s mixed with rolled-over dollars.",
-   "growth": "Maryland leaves out the growth on after-tax money too."
+   "growth": "Maryland leaves out the growth on after-tax money too.",
+   "out": [
+    "In Maryland, a federal court held that money taken out of a workplace plan stayed covered during those 60 days.",
+    "In re Gibson"
+   ]
   },
   "text": [
    [
@@ -6806,7 +6816,10 @@ var STATES = {
   "lines": {
    "ira": "The federal roof stays with the plan. Texas <b>names IRAs outright</b>, inherited ones included.",
    "addHead": "Texas covers all three kinds of dollars.",
-   "add": "The statute covers the account whatever its source. <b>Contributions over the yearly limit</b> aren’t covered."
+   "add": "The statute covers the account whatever its source. <b>Contributions over the yearly limit</b> aren’t covered.",
+   "out": [
+    "Texas’s statute keeps money covered for 60 days after a plan pays it out."
+   ]
   },
   "text": [
    [

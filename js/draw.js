@@ -438,10 +438,11 @@ function claimShown(G, scene, line, V, settled, trip) {
 
 /* ---------- The picture ---------- */
 
-/* What a step shows, each from 0 to 1: claims (fallen), move (how much of the money has crossed), pass (the covered way),
+/* What a step shows, each from 0 to 1: claims (fallen), move (how much of the money has crossed), pass (the covered way, for
+   a direct rollover), out (no cover: an indirect rollover, with the claims coming down on the money as it crosses),
    ira (the building), add (what was added), federal (the second roof), through (the claims that aren't an ordinary
    creditor's, falling into both buildings). */
-const HOUSES_VIEW = { claims: 1, move: 1, pass: 0, ira: 1, add: 1, federal: 0, through: 0 };
+const HOUSES_VIEW = { claims: 1, move: 1, pass: 0, out: 0, ira: 1, add: 1, federal: 0, through: 0 };
 
 /* A falling line, one that reaches money, and the same where it crosses a dark roof. */
 const CLAIM_GREY = '#a9a294', CLAIM_COPPER = '#b0571c', CLAIM_LIT = '#eea36c';
@@ -465,6 +466,9 @@ function postsSvg({ dx, dy, over }, b, y1, y2, back = false) {
   return [b.x0 + over, b.x1 - over].map(x => `<path d="M${n(x + dx * by)} ${n(y1 + dy * by)}V${n(y2 + dy * by)}" ${look}/>`).join('');
 }
 
+/* How high each of the seven lines of money on its way between the buildings is, from the top one, 0, down. */
+function goingAt({ ground, bh }, i) { return ground - bh * (.34 - .28 * i / 6); }
+
 /* The two buildings, and the money: what's still in the plan, what has arrived, what was added. */
 function buildingsSvg(G, scene, V) {
   const { dx, dy, k, plan, ira, ground, bh, mh, t, roofY, way } = G, { amt } = scene, n = drawNum;
@@ -474,13 +478,13 @@ function buildingsSvg(G, scene, V) {
   let s = house(plan, 'plan', (V.move > .98 && all ? money(plan.in, all, 'rollover', '', true) : '') + money(plan.in + got, all - got, 'rollover', 'plan'));
   if (V.move > .01 && V.move < .99 && all) {
     let lines = '';
-    for (let i = 0; i < 7; i++) lines += `M${n(plan.in + plan.w + dx * .5)} ${n(ground - bh * (.34 - .28 * i / 6))}H${n(ira.in + dx * .2)}`;
-    s += `<path d="${lines}" stroke="#b98f42" stroke-width="2" fill="none"/>`;
+    for (let i = 0; i < 7; i++) lines += `M${n(plan.in + plan.w + dx * .5)} ${n(goingAt(G, i))}H${n(ira.in + dx * .2)}`;
+    s += `<path class="going" d="${lines}" stroke="#b98f42" stroke-width="2" fill="none"/>`;
   }
   const added = money(ira.in + all, amt.added * k, 'added', 'ira') + money(ira.in + all + amt.added * k, amt.afterTax * k, 'afterTax', 'ira');
   const rise = V.add < 1 ? ` transform="translate(0 ${n((V.add - 1) * bh * .4)})"` : '';
   s += drawGroup(V.ira, house(ira, 'ira', money(ira.in, got, 'rollover', 'ira') + (V.add > .01 ? drawGroup(V.add * 1.4, added, rise) : '')));
-  s += drawGroup(V.pass, drawTop(way.x, way.y, way.w, dx * .8, dy * .8, ROOF_TOP) + `<rect x="${n(way.x)}" y="${n(way.y)}" width="${n(way.w)}" height="${n(Math.max(7, t * .24))}" fill="${ROOF_FACE}"/>`);
+  s += drawGroup(V.pass, drawTop(way.x, way.y, way.w, dx * .8, dy * .8, ROOF_TOP) + `<rect x="${n(way.x)}" y="${n(way.y)}" width="${n(way.w)}" height="${n(Math.max(7, t * .24))}" fill="${ROOF_FACE}"/>`, ' class="cover"');
   return s + postsSvg(G, plan, ground, roofY) + drawGroup(V.ira, postsSvg(G, ira, ground, roofY));
 }
 
@@ -512,7 +516,8 @@ function cutBands(state, federal) {
 }
 
 /* An ordinary creditor's claims. One that's stopped ends in a dot on the roof. One that comes through goes on below it:
-   copper onto the client's money, or grey to the bare floor. The last step is about other claims, so there the ones that
+   copper onto the client's money, or grey to the bare floor. With no cover over the way across, those between the buildings
+   come down on the money there, each on one of its lines. The last step is about other claims, so there the ones that
    come through are left out: drawn grey they would look stopped. */
 function claimsSvg(G, scene, V, settled, trip) {
   const { dx, dy, ira, ground, top, top2, lift, roofY, way } = G, n = drawNum;
@@ -529,12 +534,15 @@ function claimsSvg(G, scene, V, settled, trip) {
     return met?.on === 'ira' ? met : null;
   }).filter(Boolean);
   const quiet = V.through > .5;
-  let fall = '', dots = '', rain = '', inside = '', behind = '';
+  const crossing = scene.amt.rollover * G.k > 0 && V.move > .01 && V.move < .99 ? V.out : 0;
+  let fall = '', dots = '', rain = '', inside = '', behind = '', missed = '', hits = '';
   lines.forEach((l, j) => {
     const floor = ground + l.d * dy, inWay = l.on === 'ground' && l.x - l.d * dx * .8 > way.x && l.x - l.d * dx * .8 < way.x + way.w;
     // Until the second building is there, its claims fall to the ground.
-    const y = l.on === 'ira' ? (l.through ? l.y : floor + (l.y - floor) * V.ira) : inWay ? floor + (way.y + l.d * dy * .8 - floor) * V.pass : l.y;
+    const covered = inWay ? floor + (way.y + l.d * dy * .8 - floor) * V.pass : 0;
+    const y = l.on === 'ira' ? (l.through ? l.y : floor + (l.y - floor) * V.ira) : inWay ? covered + (goingAt(G, Math.round((1 - l.d) * 6)) - covered) * crossing : l.y;
     l.end = l.through && V.ira < 1 ? l.land : y;
+    l.hits = inWay ? crossing : 0;
     const fallen = Math.max(0, Math.min(1, V.claims * 1.5 - .5 * drawRandom(l.i + 40)));
     if (l.through && fallen === 1) {
       const high = second && l.y < top2, tone = l.kind ? CLAIM_COPPER : CLAIM_GREY, wide = !l.kind ? 1 : l.st === 'off' ? 1.8 : 1.4;
@@ -542,6 +550,11 @@ function claimsSvg(G, scene, V, settled, trip) {
       inside += drawGroup(l.shown ?? 1, `<path d="M${n(l.x)} 0V${n(l.y)}" stroke="${CLAIM_GREY}" stroke-width="1" fill="none"/><g class="thru" data-kind="${l.kind}" data-st="${l.st}"><path d="${below}" stroke="${tone}" stroke-width="${wide}" fill="none"${l.kind && l.st === 'part' ? ' stroke-dasharray="4 4"' : ''}/>` +
         (l.kind ? `<circle cx="${n(l.x)}" cy="${n(l.land)}" r="3" fill="${tone}"/>` : `<circle cx="${n(l.x)}" cy="${n(l.land)}" r="2.1" fill="#d9d2c2" stroke="#6d675c" stroke-width=".8"/>`) + '</g>');
       behind += `M${n(l.x)} ${n(top)}V${n(roofY)}`;   // the stretch the beam will hide
+    } else if (l.hits && fallen === 1) {
+      const lower = `M${n(l.x)} ${n(top)}V${n(l.end)}`;
+      fall += `M${n(l.x)} 0V${n(top)}`;
+      missed += `<path d="${lower}" stroke="${CLAIM_GREY}" stroke-width="1" fill="none"/><circle cx="${n(l.x)}" cy="${n(l.end)}" r="2.1" fill="#d9d2c2" stroke="#6d675c" stroke-width=".8"/>`;
+      hits += `<g class="hit"><path d="${lower}" stroke="${CLAIM_COPPER}" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/><circle cx="${n(l.x)}" cy="${n(l.end)}" r="3" fill="${CLAIM_COPPER}"/></g>`;
     } else {
       fall += `M${n(l.x)} 0V${n(l.end * fallen)}`;
       if (fallen === 1) dots += `<circle cx="${n(l.x)}" cy="${n(l.end)}" r="2.1"/>`;
@@ -549,18 +562,19 @@ function claimsSvg(G, scene, V, settled, trip) {
     if (settled && !stillPage() && V.through < .5 && j % 3 === 1) rain += `<line x1="${n(l.x)}" y1="0" x2="${n(l.x)}" y2="${n(l.end)}" style="--e:${n(-l.end)};animation-duration:${n(5 + drawRandom(l.i + 9) * 5)}s;animation-delay:${n(drawRandom(l.i + 3) * -9)}s"/>`;
   });
   return `<path d="${fall}" stroke="${quiet ? '#d6d0c3' : CLAIM_GREY}" stroke-width="1" fill="none"/><g fill="${quiet ? '#ece7db' : '#d9d2c2'}" stroke="${quiet ? '#c4beb1' : '#6d675c'}" stroke-width=".8">${dots}</g>` +
-    drawGroup(1 - V.through * 2.5, inside + drawGroup(1 - V.ira, `<path d="${behind}" stroke="${CLAIM_GREY}" stroke-width="1" fill="none"/>`)) + (rain ? `<g class="rain">${rain}</g>` : '') +
+    drawGroup(1 - V.through * 2.5, inside + drawGroup(1 - V.ira, `<path d="${behind}" stroke="${CLAIM_GREY}" stroke-width="1" fill="none"/>`)) + drawGroup(1 - crossing, missed) + drawGroup(crossing, hits) + (rain ? `<g class="rain">${rain}</g>` : '') +
     drawGroup(V.through < .5 ? V.claims * 2.5 - 1.5 - V.through * 4 : 0, namedClaims(G, scene, lines));
 }
 
 /* A few of the falling claims, by name, along the top. */
-function namedClaims({ W, lab, told }, { says }, lines) {
+function namedClaims({ W, lab, told, top }, { says }, lines) {
   let s = '', past = -9;
   for (const [at, words] of says.falling || []) {
     const l = lines.reduce((a, b) => Math.abs(b.x - at * W) < Math.abs(a.x - at * W) ? b : a), w = textWidth(words, lab, 'label');
     if (l.x < past || l.x + w + 14 > W) continue;
     past = l.x + w + 24;
-    s += `<path d="M${drawNum(l.x)} 0V${drawNum(l.end)}" stroke="#47433c" stroke-width="1.5"/><rect x="${drawNum(l.x + 3)}" y="${drawNum(told)}" width="${drawNum(w + 13)}" height="${drawNum(lab * 1.6)}" fill="#fffdf8"/><text class="lab" x="${drawNum(l.x + 9)}" y="${drawNum(told + lab * 1.1)}">${words}</text>`;
+    const to = l.end - (l.end - top) * (l.hits || 0);   // one that reaches the money goes on in copper
+    s += `<path d="M${drawNum(l.x)} 0V${drawNum(to)}" stroke="#47433c" stroke-width="1.5"/><rect x="${drawNum(l.x + 3)}" y="${drawNum(told)}" width="${drawNum(w + 13)}" height="${drawNum(lab * 1.6)}" fill="#fffdf8"/><text class="lab" x="${drawNum(l.x + 9)}" y="${drawNum(told + lab * 1.1)}">${words}</text>`;
   }
   return s;
 }
@@ -601,10 +615,9 @@ function wordsSvg(G, scene, V) {
   s += drawGroup(Math.min((V.move - .8) * 5, 1 - V.add * 5), G.labels.rollover.svg);
   s += drawGroup(Math.min((V.add - .8) * 5, 1 - V.federal * 5, 1 - V.through * 5), G.labels.all.svg) + drawGroup((V.federal - .8) * 5, G.labels.federal.svg);
   s += drawGroup((V.federal - .8) * 5, (says.federal || []).map((w, i) => `<text class="lab halo" x="${n(ira.x0 - rem * .7)}" y="${n(top2 + t2 / 2 + lab * (i * 1.15 - .2))}" text-anchor="end">${w}</text>`).join(''));
-  if (V.pass <= .01 || !says.way) return s;
-  // The way across, over the covered way, and the way around, a dashed line outside with its words under it.
-  const x = (plan.x1 + ira.x0) / 2 + dx * .35, y = way.y + dy * .8 - rem * .8, a = plan.x1 + rem * .5, b = ira.x0 - rem * .7, low = ground + Math.max(zone * .55, rem * 3.6), last = says.way.length - 1;
-  return s + drawGroup(V.pass * 2 - 1, says.way.map((w, i) => `<text class="lab go halo" x="${n(x)}" y="${n(y - lab * 1.15 * (last - i))}" text-anchor="middle">${w}</text>`).join('') +
-    `<path d="M${n(a)} ${n(ground + 2)}V${n(low)}H${n(b)}V${n(ground + 3)}" fill="none" stroke="${CLAIM_COPPER}" stroke-width="1.8" stroke-dasharray="6 5"/><path d="M${n(b - 5)} ${n(ground + 10)}l5 -8l5 8" fill="none" stroke="${CLAIM_COPPER}" stroke-width="1.8"/>` +
-    `<text class="lab cu" x="${n((a + b) / 2)}" y="${n(low + lab * 1.35)}" text-anchor="middle">${says.around}</text>`);
+  // Which way the money crosses: the name of it between the buildings, and under them who the check is made out to.
+  const x = (plan.x1 + ira.x0) / 2, y = way.y + dy * .8 - rem * .8, low = ground + Math.max(zone * .55, rem * 3.6);
+  const crossed = (kind, shown, tone, line) => !says[kind] ? '' : drawGroup(shown * 2 - 1, says[kind].name.map((w, i, all) => `<text class="lab ${tone} halo" data-way="${kind}" x="${n(x + dx * .35)}" y="${n(y - lab * 1.15 * (all.length - 1 - i))}" text-anchor="middle">${w}</text>`).join('') +
+    `<path d="M${n(x)} ${n(ground + 4)}V${n(low + lab * .25)}" stroke="${line}" stroke-width="1.2" fill="none"/><text class="lab ${tone}" data-way="${kind}" x="${n(x)}" y="${n(low + lab * 1.35)}" text-anchor="middle">${says[kind].check}</text>`);
+  return s + crossed('covered', V.pass, 'go', '#b98f42') + crossed('open', V.out, 'cu', CLAIM_COPPER);
 }

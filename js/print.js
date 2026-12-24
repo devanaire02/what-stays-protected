@@ -1,12 +1,12 @@
-/* Print: the chosen state on paper, whatever is on screen. Five pages, each a chapter's own step drawn whole: the crossing,
-   the two roofs over everything in the IRA, the statute with its five answers, apart or together, and the six steps. All
-   States comes last when it's the page that's open. They are drawn into #print just before printing and go when it's over.
-   A page has one size, and so has its type (css/print.css), so it's the same from any window. */
+/* Print: the chosen state on paper, whatever is on screen. Six pages, each a chapter's own step drawn whole: a direct
+   rollover, an indirect one, the two roofs over everything in the IRA, the statute with its five answers, apart or together,
+   and the six steps. All States comes last when it's the page that's open. They are drawn into #print just before printing
+   and go when it's over. A page has one size, and so has its type (css/print.css), so it's the same from any window. */
 var buildPrint;
 
 (() => {
   // What each page is called, and the chapter and step that draw it.
-  const PAGES = [['crossing', 'move', 1], ['roofs', 'move', 3], ['statute', 'state', 6], ['weigh', 'add', 6], ['keep', 'keep', 5]];
+  const PAGES = [['direct', 'move', 1], ['indirect', 'move', 2], ['roofs', 'move', 4], ['statute', 'state', 6], ['weigh', 'add', 6], ['keep', 'keep', 5]];
   const MAP = ['map', 'state', 7];
 
   /* An empty page: whose law it is and when it was read at the top, the page's own footer line, and between them a chapter's two boxes. */

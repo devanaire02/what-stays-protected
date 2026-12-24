@@ -7,8 +7,8 @@
   // together, so its link is there once.
   const RULES = [
     ['The plan', { plan: 'Money in a plan', qdro: 'A divorce order', ownerOnly: 'A plan with no employees', planLevy: 'A federal tax levy on a plan' }],
-    ['The crossing', { withheld: 'A check made out to you', sixtyDays: 'The 60 days', form8606: 'The form for after-tax contributions',
-      directCheck: 'A check made out to the IRA',
+    ['The crossing', { directCheck: 'A direct rollover, and a check made out to the IRA',
+      withheld: 'An indirect rollover: the 20% withheld', sixtyDays: 'An indirect rollover: the 60 days', form8606: 'The form for after-tax contributions',
       backToPlan: 'What can go back to a plan', pretaxFirst: 'Which dollars go back', form5498: 'The form that shows a direct rollover', cashedOut: 'Money taken out in cash' }],
     ['The account', { ownDeals: 'Using the IRA for yourself', sepLevy: 'A SEP and a state’s own statute' }],
     ['A bankruptcy', { domicile: 'Which state’s exemptions you have', bankruptcy: 'Retirement money', rollover: 'Money that was rolled over', cap: 'The cap', stillOwed: 'Debts it can still be used for' }],

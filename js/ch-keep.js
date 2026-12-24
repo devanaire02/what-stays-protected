@@ -2,7 +2,7 @@
    one mark, and its line in the panel. */
 (() => {
   // The money has crossed by the covered way, and what was added is in (HOUSES_VIEW in js/draw.js).
-  const SHOWN = { claims: 1, move: 1, pass: 1, ira: 1, add: 1, federal: 0, through: 0 };
+  const SHOWN = { claims: 1, move: 1, pass: 1, out: 0, ira: 1, add: 1, federal: 0, through: 0 };
   const CLOSING = 'Protection is one part of the decision. Costs, investment choices, and access before 59½ can differ too.';
   const LAST = 5;
 
