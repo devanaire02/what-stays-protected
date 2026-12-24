@@ -2214,7 +2214,11 @@ var STATES = {
   "lines": {
    "ira": "The federal roof stays with the plan. Illinois has its own statute, and it <b>names IRAs outright</b>.",
    "addHead": "Illinois covers all three kinds of dollars.",
-   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. The statute asks <b>whether it’s a retirement account</b>, not where the dollars came from."
+   "add": "Rolled-over money, yearly contributions and after-tax money can share one IRA. The statute asks <b>whether it’s a retirement account</b>, not where the dollars came from.",
+   "out": [
+    "In Illinois, a federal appeals court said creditors can reach money as soon as it’s withdrawn from a plan.",
+    "In re Weinhoeft"
+   ]
   },
   "text": [
    [
@@ -2310,6 +2314,14 @@ var STATES = {
     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ilcb-2_14-bk-90026/pdf/USCOURTS-ilcb-2_14-bk-90026-0.pdf",
     "year": 2016,
     "holds": "Yearly IRA contributions made on time and within the tax limits were exempt."
+   },
+   {
+    "name": "In re Weinhoeft",
+    "cite": "275 F.3d 604 (7th Cir. 2001)",
+    "url": "https://static.case.law/f3d/275/html/0604-01.html",
+    "year": 2001,
+    "read": "2026-12-24",
+    "holds": "Settlement money that never went into a retirement plan wasn’t exempt. The court said creditors can reach money as soon as it’s withdrawn from a plan."
    }
   ],
   "more": [
@@ -2319,6 +2331,27 @@ var STATES = {
     "url": "https://www.illinoiscourts.gov/resources/8fcbce04-1ea2-487b-8e32-c7e8089add11/file",
     "read": "2026-12-23",
     "says": "A retirement annuity could be taken for overdue maintenance. Illinois courts had long made the same exception for maintenance and child support."
+   },
+   {
+    "name": "Auto Owners Insurance v. Berkshire",
+    "cite": "225 Ill. App. 3d 695 (1992)",
+    "url": "https://static.case.law/ill-app-3d/225/html/0695-01.html",
+    "read": "2026-12-24",
+    "says": "A lump sum paid out of a pension plan isn’t exempt if it isn’t rolled over. Regular pension payments kept for support stay exempt in a checking account."
+   },
+   {
+    "name": "In re Pink",
+    "cite": "No. 11 C 6003 (N.D. Ill. May 10, 2012)",
+    "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ilnd-1_11-cv-06003/pdf/USCOURTS-ilnd-1_11-cv-06003-0.pdf",
+    "read": "2026-12-24",
+    "says": "IRA money moved to an account that wasn’t an IRA was no longer exempt."
+   },
+   {
+    "name": "In re Jones",
+    "cite": "No. 18-31532 (Bankr. S.D. Ill. Apr. 15, 2019)",
+    "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ilsb-3_18-bk-31532/pdf/USCOURTS-ilsb-3_18-bk-31532-0.pdf",
+    "read": "2026-12-24",
+    "says": "Money taken out of an IRA and put back within 60 days, before the bankruptcy, was exempt."
    }
   ],
   "unsettled": "It isn’t settled whether an employee’s judgment for unpaid wages can reach an IRA: § 12-1004 says no personal property is exempt when the judgment itself finds it’s for wages, the later IRA section doesn’t mention wages, and no decision on the two was found. One bankruptcy court also suggested, without deciding, that contributions breaking the tax limits might not count as “intended in good faith.”"

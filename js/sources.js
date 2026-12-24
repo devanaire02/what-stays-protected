@@ -88,7 +88,7 @@
 
   /* A state's decisions, its own cases first, each under the day it was read. */
   function decisionsHtml(code, home) {
-    const rec = STATES[code], all = [...rec.cases.map(c => ({ ...c, read: rec.read, says: c.holds })), ...(rec.more ?? []).filter(m => m.name)];
+    const rec = STATES[code], all = [...rec.cases.map(c => ({ read: rec.read, ...c, says: c.holds })), ...(rec.more ?? []).filter(m => m.name)];
     if (!all.length) return '<p class="when">No court decisions are listed.</p>';
     return [...new Set(all.map(c => c.read))].map(read => {
       const own = all.filter(c => c.read === read);

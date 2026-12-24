@@ -76,10 +76,10 @@
     }
   ];
 
-  /* The few states whose law says it covers money that's out, on its way to a rollover. */
+  /* What a few states' law says about money that's out, on its way to a rollover. */
   function whileOut(rec) {
     const [says, name] = rec.lines.out ?? [], held = rec.cases.find(c => c.name === name);
-    return says ? `<p class="note">${says.replace(/\.$/, '')} (${held ? link(`${held.name}, ${held.cite}`, held.url) : statuteCite(rec)}).</p>` : '';
+    return says ? `<p class="note">${says.replace(/\.$/, '')}: ${held ? link(`${held.name}, ${held.cite}`, held.url) : statuteCite(rec)}.</p>` : '';
   }
 
   /* What each kind of dollar gets, a row for each band of the roof. A limit can split a kind into two. */
