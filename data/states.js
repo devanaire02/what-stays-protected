@@ -748,7 +748,7 @@ var STATES = {
   "cases": [
    {
     "name": "Bagby v. Davis",
-    "cite": "No. B333649 (Cal. Ct. App. Feb. 17, 2026)",
+    "cite": "No. B333649 (Cal. Ct. App. Feb. 17, 2026), review denied, No. S295470 (Cal. May 27, 2026)",
     "year": 2026,
     "url": "https://courts.ca.gov/opinions/archive/B333649.PDF",
     "holds": "IRA money gets full cover only if the owner proves it came from a plan really used for retirement."
@@ -4713,7 +4713,7 @@ var STATES = {
   "cases": [
    {
     "name": "Novak v. Novak",
-    "cite": "245 Neb. 366, 513 N.W.2d 303 (1994)",
+    "cite": "245 Neb. 366, 513 N.W.2d 303 (1994), overruled on other grounds, Smeal Fire Apparatus Co. v. Kreikemeier, 279 Neb. 661, 782 N.W.2d 848 (2010)",
     "year": 1994,
     "url": "https://static.case.law/neb/245/html/0366-01.html",
     "holds": "Before a 1997 change let divorce awards through, a former spouse couldn’t garnish an IRA found necessary for support, but its owner was in contempt for not using it to pay."
@@ -6670,7 +6670,7 @@ var STATES = {
    "inherited": {
     "is": "no",
     "why": "A Tennessee appeals court said an IRA inherited from a parent isn’t covered. The state’s top court declined to review it.",
-    "src": "Kelly v. Stewart, No. M2024-01939-COA-R3-CV (Tenn. Ct. App. Dec. 17, 2025)"
+    "src": "Kelly v. Stewart, No. M2024-01939-COA-R3-CV (Tenn. Ct. App. Dec. 17, 2025), permission to appeal denied (Tenn. May 21, 2026)"
    },
    "roth": {
     "is": "yes",
@@ -6772,7 +6772,7 @@ var STATES = {
    },
    {
     "name": "Kelly v. Stewart",
-    "cite": "No. M2024-01939-COA-R3-CV (Tenn. Ct. App. Dec. 17, 2025)",
+    "cite": "No. M2024-01939-COA-R3-CV (Tenn. Ct. App. Dec. 17, 2025), permission to appeal denied (Tenn. May 21, 2026)",
     "year": 2025,
     "url": "https://tncourts.gov/sites/default/files/OpinionsPDFVersion/Majority%20Opinion%20-%20M2024-01939-COA-R3-CV.pdf",
     "holds": "An IRA inherited from a parent wasn’t exempt, and prohibited transactions would have ended any cover it had."
