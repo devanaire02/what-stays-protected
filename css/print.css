@@ -1,0 +1,71 @@
+/* Paper: landscape letter, ink on white. js/print.js draws the pages into #print just before printing. A page is
+   960 × 720 px, which is 11 × 8.5 in less .45 in of margin, and its rem is 12px, so what a chapter draws and measures
+   in one is what prints. The rules for small windows in css/site.css can match while the pages are drawn or printed;
+   everything they change that a page uses is set here again, under #print, which wins. */
+#print{--u:13px;--edge:0px;font-size:12px;position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;color:var(--ink)}
+.sheet{width:960px;height:720px;overflow:hidden;background:#fff;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 280px;column-gap:28px}
+
+/* The line at the top: the name on the left, whose law this is on the right. The footer line at the foot. */
+.ptop{grid-column:1/-1;display:flex;align-items:center;gap:10px;height:40px;padding-bottom:10px;border-bottom:1px solid var(--hair);white-space:nowrap}
+.pseal{width:28px;height:28px;overflow:visible;flex:none}
+.pseal path{fill:none;stroke:var(--goldline);stroke-width:.7;vector-effect:non-scaling-stroke}
+.ptop .word{font-size:12px;color:var(--gold)}
+.ptop .word b{color:var(--ink)}
+.ptop .tool{font-size:17px;border-color:var(--hair);padding:2px 0 2px 13px;margin-left:4px}
+.ptop p{margin-left:auto;display:flex;align-items:baseline;gap:12px;font-size:12px;color:var(--mute)}
+.ptop p b{font:300 17px/1 var(--serif);color:var(--ink)}
+.pfoot{grid-column:1/-1;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--hair);padding-top:7px;font-size:12px;line-height:15px;color:var(--mute)}
+
+/* The chapter's own two boxes. The panel stands beside the picture, in ink. */
+#print .ppage{padding:16px 0 10px}
+#print .ppanel{--above:16px;--gap:15px;--white:var(--ink);--ivory:var(--soft);--bright:var(--gold);--copperO:var(--copper);--nhair:var(--hair);min-height:0;margin:16px 0 12px;padding:0 0 0 22px;border-left:1px solid var(--hair)}
+#print :is(.pick,.picks,.views,.more,.onscreen){display:none}
+#print .ppanel :is(.note,.src,.rows em,.keeps li,.ask>span,.part small){color:var(--mute)}
+#print .ppanel :is(.fig+.fig,.rows,.say){border-color:var(--hair)}
+#print .said>:first-child{border-top:0;padding-top:0}#print .said>.fig:first-child{padding-top:6px}
+
+/* Paper is white, and so is what keeps a line from running through a label. */
+#print .pic .halo{stroke:#fff}#print .pic rect[fill="#fffdf8"]{fill:#fff}
+#print .roofs [aria-current]::before{background:#fff}
+
+/* On screen the newest mark is gold. On paper none is newer than another. */
+#print .pic .mark.now circle{fill:var(--onyx);stroke:var(--bright)}#print .pic .mark.now text{fill:var(--white)}
+#print .ppanel :is(p,li span){text-wrap:pretty}
+
+/* What a small window changes, put back. */
+#print .head{height:auto;padding-bottom:14px}
+#print .stmt{font-size:2.9rem;margin:.85rem 0 .65rem}
+#print .lede{font-size:1.15rem;line-height:1.45}
+#print .fig .n{font-size:min(4rem,19cqi)}
+#print .fig .n.long{font-size:min(3.3rem,16cqi)}
+#print .rows{gap:.8rem}#print .rows em{line-height:1.4}#print .rows .roomy{display:block}
+#print .list{gap:.85rem}#print .keeps{gap:.75rem}#print .keeps li{font-size:1.05rem;line-height:1.4}#print .keeps b{display:block;font-size:1.14em}#print .keeps b.is{display:inline;font-size:1em}
+#print .ppage .src{padding-top:.35rem;line-height:1.5}
+#print .ppanel .src{padding-top:.8rem;font-size:12px;line-height:1.4}
+#print .law h2{font-size:1.8rem;padding-bottom:.7rem;gap:.1rem 1.1rem}
+#print .read{overflow:hidden}
+/* A page has no margin for the numbers to stand in, so the words move over; and the answers are beside them, not under. */
+#print .hold{margin-left:0}
+/* Whole pixels: a line of a fraction more comes out a little different on paper, and a long statute drifts. */
+#print .body{line-height:round(down,calc(var(--line,1.46)*1em),1px)}#print .quote+.quote{margin-top:round(.62em,1px)}
+#print .gloss:not(.note){display:none}
+#print .long .read{-webkit-mask-image:none;mask-image:none}
+#print .band{padding-top:1.1rem}
+#print .asks{gap:1.05rem}#print .ask{gap:.15rem 1.2rem}
+/* The statute's page has each whole answer under its short one, so those close up a little. */
+#print .asks:has(.ask>p){gap:.95rem}#print .ask:has(>p) strong{font-size:1.65rem}#print .ask>p{font-size:12px;line-height:16px;color:var(--soft)}
+#print .gloss::before{margin-bottom:.8rem}
+#print .roofs{margin-right:0}
+/* A paper column is only just as wide as New Hampshire, which would run on into New Jersey: it takes two lines, as D.C. does. */
+#print .roofs :is([data-code="DC"],[data-code="NH"]) .called{max-width:6rem}
+
+@page{size:11in 8.5in;margin:.45in}
+@media print{
+  html{font-size:12px!important;background:#fff}
+  body{display:block;height:auto!important;min-height:0!important;background:#fff;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body:has(#print)>:not(#print){display:none!important}
+  #print{position:static;width:auto;height:auto;overflow:visible;visibility:visible}
+  .sheet{break-after:page;break-inside:avoid}
+  .sheet:last-child{break-after:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

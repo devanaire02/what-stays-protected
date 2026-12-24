@@ -1,0 +1,562 @@
+/* What Stays Protected: the frame every view shares. An onyx bar, the off-white page, the onyx figures panel, the step
+   names. Fonts: Newsreader and Archivo only (css/fonts.css). Sizes are in rem, which follows the window; small type stops
+   at 12px, all but the name in the header. The header's first row counts in --hu instead. Styles hang on classes, not on
+   #page and #panel, so a printed page can use the same ones in its own boxes. */
+:root{
+  --onyx:#171717;--ink:#151515;--soft:#2a2824;--mute:#625c51;--grey:#a9a294;--white:#fffdf8;--ivory:#dcd6c8;
+  --gold:#80591a;--goldline:#b98f42;--bright:#dcbc7c;--pale:#e6d3a8;         /* text and lines on the page; on onyx */
+  --copper:#9f4a14;--copperline:#b0571c;--copperO:#eea36c;                   /* a claim that gets through; the last is on onyx */
+  --rolled:#b98f42;--added:#dec791;--aftertax:#fdf9f0;                       /* the client's dollars; after-tax has a --goldline edge */
+  --edge:3rem;                                                               /* where the tabs, the page, the panel and the footer begin and end */
+  --hu:clamp(13px,min(1vw,1.36vh),24px);                                     /* what the header's first row counts in, the same on every A.A.I. page, whatever this page's rem is */
+  --row:calc(4.6*var(--hu));--tabs:2.7rem;--bar:0rem;                        /* the header's two rows, and in a low window what stays at its bottom */
+  --u:clamp(1rem,1.46vh,1.2rem);                                             /* what the panel's sizes count in: 1rem, and up to a fifth more in a tall window */
+  --hair:rgba(110,80,20,.34);--nhair:rgba(220,188,124,.34);
+  --serif:'Newsreader',Georgia,serif;--sans:'Archivo',system-ui,sans-serif;--ease:cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{font-size:clamp(13px,min(1vw,1.3vh),24px);background:var(--onyx)}
+/* The page fills the window. In a low one it keeps the height its pictures and the panel take, and the window scrolls. */
+body{min-height:max(100vh,720px);height:max(100vh,720px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 1rem/1.45 var(--sans);color:var(--ink);background:var(--onyx);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--goldline);outline-offset:4px}
+b{font-weight:600}
+
+/* ---------- Header: the seal, the name, All tools, the tool's name, Present, the tabs ---------- */
+/* The seal and the name are the same on every A.A.I. page: the same size, place and lettering in every window, so the name
+   has no 12px floor. The seal stands 3 units in, whatever --edge is. */
+.top{display:flex;flex-wrap:wrap;align-items:center;column-gap:calc(1.6*var(--hu));padding:0 var(--edge);background:var(--onyx);color:var(--white)}
+.home{height:var(--row);margin-left:calc(3*var(--hu) - var(--edge));display:flex;align-items:center;gap:calc(.9*var(--hu));white-space:nowrap}
+.word{font-size:calc(.82*var(--hu));font-stretch:122%;letter-spacing:.14em;text-transform:uppercase;color:var(--bright)}
+.word b{font-weight:500;color:var(--white)}
+#seal{width:calc(2.5*var(--hu));height:calc(2.5*var(--hu));overflow:visible;flex:none}
+#seal path{fill:none;stroke:var(--bright);stroke-width:.9;vector-effect:non-scaling-stroke}
+.tool{font:300 calc(1.25*var(--hu))/1 var(--serif);border-left:1px solid var(--nhair);padding:calc(.2*var(--hu)) 0 calc(.2*var(--hu)) calc(1.1*var(--hu));white-space:nowrap}
+.alltools,.line,.solid{--b:var(--hu);font-size:max(12px,calc(.92*var(--b)));line-height:1.3;border:1px solid var(--nhair);padding:calc(.5*var(--b)) calc(.95*var(--b));white-space:nowrap;transition:border-color .2s}
+.alltools:hover,.line:hover{border-color:var(--bright)}
+.alltools{display:flex;align-items:center;gap:calc(.55*var(--b));color:var(--ivory)}
+.alltools::before{content:"";width:calc(.45*var(--b));height:calc(.45*var(--b));border:solid var(--bright);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.line{--b:1rem;color:var(--white)}   /* the buttons under the page, which count in rem as it does */
+.line[aria-disabled="true"]{color:#8d8a83;border-color:#3a3936;cursor:default}
+.solid{background:var(--bright);border-color:var(--bright);color:var(--ink);font-weight:600;padding-inline:calc(1.4*var(--b))}
+.solid:hover{background:var(--pale)}
+.acts{display:flex;gap:.6rem;margin-left:auto}
+#tabs{flex:0 0 100%;display:flex;gap:2.2rem;height:var(--tabs)}
+#tabs button{font-size:1rem;color:#b9b3a6;border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s}
+#tabs button:hover{color:var(--white)}
+#tabs [aria-current]{color:var(--white);border-color:var(--bright)}
+/* Present gives the picture their room. --top is what stands above the page. */
+.presenting #tabs,.presenting .acts,.presenting .alltools{display:none}
+.presenting{--tabs:0rem}
+body{--top:calc(var(--row) + var(--tabs))}
+
+/* ---------- The page and the figures panel ---------- */
+main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 26.1rem;min-height:0;padding-left:var(--edge)}
+#page{grid-area:1/1;display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;background:linear-gradient(180deg,#fffefb,#f6f1e6)}
+/* The panel can hold more than fits; it scrolls on its own. */
+#panel{grid-area:1/2;min-height:0;overflow:auto;scrollbar-width:none}
+.pagebox{display:flex;flex-direction:column;min-width:0;min-height:0;padding:2.2rem 2.6rem 1rem}
+/* In a tall window its type grows with --u and the space between the parts opens up. Figures follow the column's width
+   (cqi), so a long one stays inside it. */
+.panelbox{--above:2.2rem;--gap:clamp(1.4rem,5vh - 1.9rem,2.5rem);container-type:inline-size;display:flex;flex-direction:column;gap:var(--gap);min-height:100%;padding:var(--above) var(--edge) 1rem 2.4rem;color:var(--white)}
+/* The buttons that open a drawer: quiet, first on every panel, mostly in the space that was above the picker. The row keeps
+   its height on a step that has none, so nothing under it moves. */
+.opens{--off:.85rem;--under:.95rem;flex:none;display:flex;flex-wrap:wrap;gap:.3rem 1rem;min-height:calc(1.3*max(12px,.88*var(--u)) + 1px);margin:calc(var(--off) - var(--above)) 0 calc(var(--under) - var(--gap))}
+.opens button{font-size:max(12px,.88*var(--u));line-height:1.3;color:#b9b3a6;border-bottom:1px solid var(--nhair);transition:color .2s,border-color .2s}
+.opens button:hover{color:var(--white);border-color:var(--bright)}
+.opens [data-opens="amounts"]{margin-left:auto}
+.opens :focus-visible{outline-offset:2px}
+
+/* Headline: a gold kicker over one plain statement. The height stays the same from step to step, so the picture doesn't jump. */
+.head{flex:none;height:13.7rem}
+.kicker{display:flex;align-items:center;gap:1rem;font:500 1.12rem/1.2 var(--sans);font-stretch:118%;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.kicker .low{text-transform:none}   /* the k in 401(k) */
+.kicker::before{content:"";flex:none;width:3rem;height:1.5px;background:currentColor}
+.stmt{font:300 3.4rem/1.05 var(--serif);letter-spacing:-.018em;text-wrap:balance;margin:.7rem 0 .8rem}
+.stmt b{font-weight:500}
+.lede{font-size:1.2rem;line-height:1.5;color:var(--soft);max-width:62rem;text-wrap:pretty}
+/* One headline for a whole chapter takes only the height it needs. */
+.once .head{height:auto;padding-bottom:1.8rem}
+/* The picture takes the rest of the page. */
+.pic{flex:1;min-height:0;position:relative}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* The words in a picture (js/draw.js). Amounts and beams are given their size there, because it depends on the room. */
+.pic text{font-family:var(--sans);fill:var(--ink)}
+.pic :is(.nm,.amt,.beam){font-family:var(--serif);font-weight:300;letter-spacing:-.01em}
+.pic .nm{font-size:1.75rem}
+.pic .beam{fill:#fffdf8;letter-spacing:0}
+.pic :is(.lab,.sub){font-size:max(12px,1.02rem)}
+.pic .lab{font-weight:500}
+.pic .sub{fill:var(--soft)}
+.pic .cu{fill:var(--copper)}
+.pic .go{fill:var(--gold)}
+.pic .halo{paint-order:stroke;stroke:#fbf7ee;stroke-width:.72rem;stroke-linejoin:round}   /* keeps a line from running through a label */
+.pic .lead{stroke:var(--goldline);stroke-width:1;fill:none}
+/* The marks in Keep it covered. The newest is gold. */
+.pic .mark circle{fill:var(--onyx);stroke:var(--bright);stroke-width:1.4}
+.pic .mark text{font-weight:500;fill:var(--white)}
+.pic .mark.now circle{fill:var(--bright);stroke:var(--gold)}
+.pic .mark.now text{fill:var(--ink)}
+.closing{flex:none;font-size:max(12px,1.1rem);line-height:1.45;color:var(--soft);padding-top:.7rem;text-wrap:pretty;transition:visibility .5s}
+/* A dash falls down some of the claims while a step is still. */
+.pic .rain line{stroke:#6d675c;stroke-width:1.5;stroke-dasharray:14 2000;animation:fall 8s linear infinite}
+@keyframes fall{from{stroke-dashoffset:14}to{stroke-dashoffset:var(--e)}}
+@media print{.pic .rain,.opens,.drawers{display:none}}
+
+/* The state picker: white on onyx, ink on the page. The longest name, District of Columbia, is whole in the panel's
+   width; on the page, which isn't a container, the first size counts. */
+.pick{display:block;position:relative;flex:none}
+.pick span{display:block;font-size:max(12px,.95*var(--u));color:var(--ivory);margin-bottom:.15rem}
+.pick select{appearance:none;width:100%;background:transparent;border:0;border-bottom:1px solid var(--nhair);border-radius:0;color:var(--white);font:300 min(2.3*var(--u),10.2cqi)/1.25 var(--serif);letter-spacing:-.01em;padding:0 2rem .35rem 0;cursor:pointer;text-overflow:ellipsis}
+.pick select:hover{border-color:var(--bright)}
+.pick::after{content:"";position:absolute;right:.5rem;bottom:calc(1.35*var(--u));width:.6rem;height:.6rem;border:solid var(--bright);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.pick option{font:400 1rem var(--sans);color:var(--ink);background:#fffefb}
+.pagebox .pick{--u:1rem}
+.pagebox .pick span{color:var(--soft)}
+.pagebox .pick select{color:var(--ink);border-color:var(--hair)}
+.pagebox .pick select:hover,.pagebox .pick::after{border-color:var(--goldline)}
+
+/* What the panel holds: big figures, rows of labels, a quoted phrase, a note, a numbered list, a source line. */
+/* .long is for a figure of more than ten characters, such as $10,000,000. */
+.fig .n{font:300 min(4.3*var(--u),19cqi)/.98 var(--serif);letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:lining-nums}
+.fig .n.long{font-size:min(3.4*var(--u),16cqi)}
+.fig .n.gold{color:var(--bright)}
+.fig .n.copper{color:var(--copperO)}
+.fig p{font-size:calc(1.12*var(--u));line-height:1.45;color:var(--ivory);margin-top:.5rem}
+.fig+.fig,.rows,.say{border-top:1px solid rgba(220,188,124,.22);padding-top:calc(1.2*var(--u))}
+/* Straight under the picker, whose own line is enough, or first in .said. */
+:is(.rows,.say):first-child,.pick+:is(.rows,.say){border-top:0;padding-top:.3rem}
+.pick+.fig{padding-top:.5rem}
+/* Everything under the picker, when a chapter wants to change it on its own: fadeIn(said, …) leaves the picker still. */
+.said{flex:1;display:flex;flex-direction:column;gap:inherit}
+.fig p b,.say b,.note b{color:var(--white)}
+.rows{display:grid;gap:clamp(.75rem,2.6vh - .95rem,1.25rem)}
+.rows div{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;align-items:baseline}
+.rows span{font-size:calc(1.1*var(--u));color:var(--ivory)}
+.rows strong{font:300 calc(1.5*var(--u))/1.1 var(--serif);font-variant-numeric:lining-nums}
+.rows .under strong{grid-column:1/-1}   /* a long answer, under its name */
+.rows em{grid-column:1/-1;font-style:normal;font-size:calc(1.02*var(--u));color:#b9b3a6}
+.rows b{color:var(--white)}
+.rows .gold{color:var(--bright)}
+.rows .copper{color:var(--copperO)}
+.say{font:300 calc(1.42*var(--u))/1.36 var(--serif)}
+.cite{display:block;font:400 max(12px,.92*var(--u))/1.4 var(--sans);color:var(--bright);margin-top:.55rem}
+.say a,.cite a,.src a,.note a{border-bottom:1px solid var(--nhair)}
+.say a:hover,.cite a:hover,.src a:hover,.note a:hover{border-color:var(--bright);color:var(--white)}
+.note{font-size:calc(1.02*var(--u));line-height:1.45;color:#b9b3a6}
+.list{list-style:none;display:grid;gap:1.05rem;counter-reset:n}
+.list li{counter-increment:n;display:grid;grid-template-columns:2.2rem 1fr;font-size:calc(1.06*var(--u));line-height:1.42;color:var(--ivory)}
+.list li::before{content:counter(n);font:300 calc(1.7*var(--u))/1 var(--serif);color:var(--bright)}
+.list b{display:block;font-size:calc(1.14*var(--u));color:var(--white)}
+/* Keep it covered: the line that has just come is white, the ones before it step back, the ones to come wait unseen. */
+.keeps{gap:clamp(.4rem,2.6vh - .95rem,1.05rem)}
+.keeps li{font-size:calc(1.02*var(--u));line-height:1.4;transition:color .5s var(--ease)}
+.keeps li:not(.now){color:#b9b3a6}
+.keeps b.is{display:inline;font-size:1em}
+.out:is(.keeps *,.closing,.pagebox .src *){visibility:hidden}
+.src{margin-top:auto;padding-top:1rem;font-size:max(12px,.84*var(--u));line-height:1.5;color:#9a958a}
+.pagebox .src{flex:none;margin:0;padding:.35rem 0 0;color:var(--mute)}
+.pagebox .src span{margin-right:.7em}
+.pagebox .src a{border-color:var(--hair)}
+
+/* ---------- Your state: the statute and its five questions, and all the roofs ---------- */
+.heading{position:relative;flex:none;container-type:inline-size}
+.heading .head{height:9.7rem}
+.heading .stmt{font-size:min(3.4rem,4.75cqi)}
+.views{position:absolute;top:-.35rem;right:0;display:flex;gap:1.5rem}
+.views button{font-size:max(12px,1rem);line-height:1.3;padding-bottom:.3rem;color:var(--mute);border-bottom:2px solid transparent;transition:color .2s}
+.views button:hover{color:var(--ink)}
+.views [aria-pressed="true"]{color:var(--ink);border-color:var(--goldline)}
+.stage{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* The rows are the laws' own, so two laws keep their names, their words and their answers level. */
+.laws{min-height:0;display:grid;grid-template-rows:auto minmax(0,max-content) auto 1fr}
+.laws.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5.4rem}
+.law{grid-row:1/-1;display:grid;grid-template-rows:subgrid;min-width:0;position:relative}
+.law+.law::before{content:"";position:absolute;left:-3.1rem;top:.4rem;bottom:0;width:1px;background:var(--hair)}
+.law h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1.1rem;font:300 1.9rem/1.2 var(--serif);letter-spacing:-.01em;padding-bottom:.9rem}
+.law h2 .statute-cite{font:400 max(12px,1rem)/1.4 var(--sans);letter-spacing:0;color:var(--gold);padding-bottom:1px}
+.law h2 a{border-bottom:1px solid var(--hair);padding-bottom:.156em}   /* each line's rule is at the foot of its line */
+.law h2 a:hover{border-color:var(--gold)}
+/* The numbers stand in the page's own margin, so the column reaches into it. */
+.hold{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);margin-left:-2.6rem}
+.read{min-height:0;overflow:hidden auto;scrollbar-width:none;padding-left:2.6rem;outline-offset:-2px}
+.body{position:relative;font:300 var(--fs,2rem)/var(--line,1.46) var(--serif);letter-spacing:-.006em;overflow-wrap:break-word;text-wrap:pretty}
+.quote+.quote{margin-top:.62em}
+/* Behind the phrase, and still readable: darker than --grey, which is for marks. */
+.asking .quote{color:#858075}
+.body mark{color:inherit;background:linear-gradient(var(--goldline),var(--goldline)) no-repeat 0 94%/0 .07em}
+.moving .quote{transition:color .5s var(--ease)}
+.moving mark{transition:background-size .9s var(--ease),color .5s var(--ease)}
+.body mark.on{color:var(--ink);background-size:100% .07em;text-shadow:0 0 .4px var(--ink)}
+.no{position:absolute;right:calc(100% + .45rem);transform:translateY(-50%);font:500 max(12px,.92rem)/1 var(--sans);word-spacing:-.2em;color:var(--gold);white-space:nowrap;visibility:hidden}
+.all .no{visibility:visible}
+.moving.all .no{animation:fade .55s .3s var(--ease) both}
+/* More to read: the words fade out at that edge, and a button under the column says so. */
+.long .read{--up:0rem;--down:0rem;-webkit-mask-image:linear-gradient(#0000,#000 var(--up),#000 calc(100% - var(--down)),#0000);mask-image:linear-gradient(#0000,#000 var(--up),#000 calc(100% - var(--down)),#0000)}
+.long.up .read{--up:1.5rem}
+.long.down .read{--down:1.5rem}
+.more{position:absolute;right:0;top:.1rem;display:flex;align-items:center;gap:.6rem;font-size:max(12px,.95rem);font-weight:500;line-height:1.3;color:var(--gold);background:#fffdf8;border:1px solid var(--goldline);padding:.35rem .8rem}
+.more:hover{background:#fff}
+.more::after{content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:1.5px 0 0 1.5px;transform:translateY(.15rem) rotate(45deg)}
+.down .more::after{transform:translateY(-.1rem) rotate(225deg)}
+/* Read out, never seen. */
+.aloud{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.raised:empty{display:none}
+.raised{font-size:max(12px,1.1rem);line-height:1.4;color:var(--soft);padding-top:.7rem}
+/* Every answer keeps its place in one cell, so the band is as tall as the tallest and nothing above it moves. */
+.band{position:relative;display:grid;grid-template-rows:1fr;padding-top:1.5rem}
+.whole .gloss:not(.note){display:none}
+.gloss{grid-area:1/1;visibility:hidden}
+.gloss.now{visibility:visible}
+.moving .gloss.now{animation:fade .6s .35s var(--ease) both}
+.gloss::before{content:"";display:block;width:3rem;height:1.5px;background:var(--goldline);margin-bottom:.8rem}
+.gloss.none::before{background:repeating-linear-gradient(90deg,var(--goldline) 0 .4rem,transparent .4rem .75rem)}
+.gloss strong{display:block;font:300 2.9rem/1.08 var(--serif);letter-spacing:-.018em;color:var(--gold)}
+.gloss p{font-size:1.28rem;line-height:1.45;color:var(--ink);max-width:66rem;margin-top:.45rem;text-wrap:pretty}
+.two .gloss strong{font-size:2.15rem}
+.two .gloss p{font-size:1.14rem}
+.gloss.note{align-self:end}
+.gloss.note::before{background:var(--hair)}
+.gloss.note .in{font-size:max(12px,.98rem);line-height:1.5;color:var(--mute);max-width:62rem}
+
+/* The panel's second picker, and its list of questions. Two states' answers stand side by side. */
+.picks{display:grid;gap:inherit}
+.picks .next select{font-size:calc(1.6*var(--u))}
+.pick.next::after{bottom:calc(.95*var(--u))}
+.asks{display:grid;gap:clamp(.45rem,6vh - 2.85rem,2.8rem)}
+.asks .names,.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem 1.2rem}
+.asks.two .names,.asks.two .ask{grid-template-columns:repeat(2,minmax(0,1fr))}
+.names b{font-size:max(12px,.95*var(--u));font-weight:500;color:var(--white)}
+.ask>span{grid-column:1/-1;font-size:calc(1.04*var(--u));line-height:1.35;color:#b9b3a6;transition:color .5s var(--ease)}
+.ask>span:has(.nr){padding-left:1.4em;text-indent:-1.4em}
+/* A limit's two answers, each with its own dollars: a row apiece, or stacked when a second state is beside them. */
+.asks:not(.two):has(.part) strong{font-size:calc(1.5*var(--u))}
+.part{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .6em}
+.part small{font:400 max(12px,.95*var(--u))/1.35 var(--sans);letter-spacing:0;color:#cfc9bc}
+.two .part{display:block}
+.two .part small{display:block;font-size:max(12px,.85*var(--u));margin-bottom:.35em}
+.ask .nr{display:inline-block;width:1.4em;text-indent:0;font-size:1em;color:var(--bright)}
+.ask strong{font:300 calc(1.85*var(--u))/1.14 var(--serif);letter-spacing:-.01em;color:var(--white);transition:color .5s var(--ease)}
+.two .ask strong{font-size:calc(1.3*var(--u))}
+.ask[data-q]:not(.out) strong{visibility:hidden}
+.ask.now>span{color:var(--white)}
+.ask.now strong{color:var(--bright)}
+
+/* All states. A roof is a button; the chosen one stands in a gold frame. */
+.map{min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 1.6rem;border-top:1px solid var(--hair);padding:.45rem 0 .5rem}
+.ghead h2{font:300 1.55rem/1.2 var(--serif);letter-spacing:-.01em}
+.many{color:var(--gold);font-size:1.9rem;margin-right:.35rem;font-variant-numeric:lining-nums}
+/* In a wide, low window the titles go to the left, and the roofs get their height. */
+.side .group{display:grid;grid-template-columns:10.5rem minmax(0,1fr);border-top:1px solid var(--hair);padding-top:.5rem}
+.side .ghead{display:block;border:0;padding:0 1rem 0 0}
+.side .ghead h2{font-size:1.18rem;line-height:1.16}
+.side .many{font-size:1.5rem;line-height:1;margin-right:.2rem}
+.side .key{display:grid;gap:.35rem;margin-top:.8rem}
+.key{display:flex;gap:1.4rem;font-size:max(12px,.95rem);color:var(--soft)}
+.key span{display:flex;align-items:center;gap:.5rem}
+.roofs{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));row-gap:.45rem;align-content:start;justify-items:start;isolation:isolate}
+.roofs button{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;position:relative}
+.roofs svg{overflow:visible;flex:none}
+/* A name keeps clear of the next one; the longest takes a second line where it wouldn't. */
+.called{font-size:max(12px,.92rem);line-height:1.2;color:var(--ink);max-width:max(var(--name),var(--pitch) - .9rem)}
+.roofs button:hover .called{color:var(--gold)}
+.roofs [aria-current]::before{content:"";position:absolute;inset:-.3rem -.25rem -.25rem -.5rem;border:1.5px solid var(--goldline);background:#fffdf8;z-index:-1}
+.roofs [aria-current] .called{font-weight:500}
+.roofs .second::before{content:"";position:absolute;inset:-.3rem -.25rem -.25rem -.5rem;border:1px solid var(--grey);z-index:-1}
+
+/* ---------- What you add: the text laid over the plates, the sliders, the table ---------- */
+.pic .ans{font-family:var(--serif);font-weight:300;letter-spacing:-.01em}
+.over{position:absolute;inset:0;pointer-events:none}
+:is(.over,.mix) .chip{position:static;display:block;width:2.5em;height:.95em;overflow:visible}
+/* Beside the stack: a row for each kind, or for each answer. .low puts the words beside the amounts. */
+.holds{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:2.2em}
+.holds>div{display:grid;gap:.42em}
+.holds>div+div{border-top:1px solid var(--hair);padding-top:2.1em}
+.much{font:300 2.7em/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.holds strong{font:300 1.85em/1.15 var(--serif);letter-spacing:-.01em}
+.holds .go{color:var(--gold)}.holds .cu{color:var(--copper)}
+.kind{display:grid;grid-template-columns:auto 1fr;gap:0 .75em;align-items:center}
+.kind b{font-size:1.1em;font-weight:500;line-height:1.36}
+.holds small{font-size:max(12px,1em);line-height:1.4;text-wrap:pretty;color:var(--soft)}
+.holds.low{gap:.9em}
+.holds.low>div{grid-template-columns:var(--wide) 1fr;gap:.12em 1.2em;align-items:center}
+.holds.low>div+div{padding-top:.9em}
+.holds.low .much{font-size:2em;grid-row:1/span 4;align-self:start}
+.holds.low :is(strong,.kind,small){grid-column:2}
+.holds.low strong{font-size:1.5em}
+.mixes{display:grid;gap:calc(1.5*var(--u))}
+.mixes+.note{text-wrap:pretty}
+.mix{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;align-items:center;font-size:calc(1.08*var(--u));color:var(--ivory)}
+.mix output{grid-column:1/-1;font:300 calc(2.5*var(--u))/1 var(--serif);letter-spacing:-.02em;color:var(--white);font-variant-numeric:lining-nums}
+.mix input{grid-column:1/-1;appearance:none;width:100%;height:1.6rem;margin:0;background:linear-gradient(90deg,var(--bright) calc(var(--at)*100%),#4a4740 0) no-repeat 0 50%/100% 2px;cursor:pointer}
+.mix input::-webkit-slider-thumb{appearance:none;width:1.1rem;height:1.5rem;background:var(--bright);border:0;border-radius:0}
+.mix input::-moz-range-thumb{width:1.1rem;height:1.5rem;background:var(--bright);border:0;border-radius:0}
+.mix input:focus-visible{outline:2px solid var(--bright);outline-offset:4px}
+.weigh{position:absolute;inset:auto 0 0;width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+.weigh :is(th,td){width:38%;padding:.55em 1.4em .55em 0;vertical-align:middle;font-size:1.1em;line-height:1.38;font-weight:400}
+.weigh tr>:first-child{width:24%}
+.weigh thead th{font:300 1.75em/1.2 var(--serif);letter-spacing:-.01em;padding:0 0 .3em}
+.weigh thead td{padding:0}
+.weigh tbody :is(th,td){border-top:1px solid var(--hair)}
+.weigh tbody th{font-weight:500}
+.weigh td{text-wrap:balance}
+
+/* A drawer slides over the panel, in the panel's own place, so it always matches its width. It's never taller than the part
+   of the window between the header and what stays at the bottom, and it stays there in a window that scrolls, so all of a
+   long one can be reached by scrolling the drawer alone. contain keeps a long one from making the page taller, and
+   overscroll-behavior keeps a key or the wheel in it from moving the page behind it. */
+.drawers{grid-area:1/2;contain:size;overflow:clip;pointer-events:none;z-index:5;transition:background .45s}
+.drawers:has(.open){background:var(--onyx)}
+.drawer{container-type:inline-size;position:sticky;top:0;height:min(100%,100vh - var(--top) - var(--bar));display:flex;flex-direction:column;gap:1.5rem;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a4740 transparent;padding:0 var(--edge) 2.2rem 2.4rem;background:var(--onyx);color:var(--white);border-left:1px solid var(--nhair);outline:0;transform:translateX(100%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+/* The last line on screen fades while there's more under it. At the end, only the padding is there to fade. */
+.drawer{-webkit-mask-image:linear-gradient(#000 calc(100% - 2rem),#0000);mask-image:linear-gradient(#000 calc(100% - 2rem),#0000)}
+.drawer>*{flex:none}
+.drawer.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .45s var(--ease),visibility 0s}
+.drawer .kicker{font-size:max(12px,.85rem);line-height:1.2;color:var(--bright)}
+.drawer .stmt{font-size:1.9rem;line-height:1.12;margin:0}
+/* Its name and Close stay in reach at the top while the rest scrolls. */
+.shutbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 calc(-1*var(--edge)) 0 -2.4rem;padding:1.1rem var(--edge) .9rem 2.4rem;background:var(--onyx)}
+.shutbar .kicker{letter-spacing:.1em}
+.shutbar .kicker::before{display:none}
+.shutbar .line{padding:.3rem .8rem}
+.drawer section{display:grid;gap:.6rem;border-top:1px solid rgba(220,188,124,.22);padding-top:1.2rem}
+.drawer h3{font:500 calc(1.12*var(--u))/1.3 var(--sans);color:var(--white);text-wrap:balance}
+.drawer p{font-size:calc(1.06*var(--u));line-height:1.5;color:var(--ivory);text-wrap:pretty}
+.drawer p b{color:var(--white)}
+.drawer strong{font:300 calc(1.75*var(--u))/1.12 var(--serif);letter-spacing:-.01em}
+.drawer .gold{color:var(--bright)}
+.drawer p+p:has(b){margin-top:.35rem}.drawer .src+p{margin-top:.5rem}
+.drawer .src{display:block;margin:0;padding:0}
+.drawer section p a{border-bottom:1px solid var(--nhair)}
+.drawer>.line{align-self:flex-start}
+/* Your amounts. A box that couldn't be read keeps what was typed, with the reason under it. */
+.field label span{display:block;font-size:calc(1.04*var(--u));color:var(--ivory)}
+.field input{width:100%;background:none;border:0;border-bottom:1px solid var(--nhair);border-radius:0;color:var(--white);font:300 calc(2.2*var(--u))/1.3 var(--serif);letter-spacing:-.015em;font-variant-numeric:lining-nums;padding:.1rem 0 .2rem;outline:0}
+.field+.rows{border-top:0;padding-top:0}
+.field input:is(:hover,:focus){border-color:var(--bright)}
+.field input:focus{box-shadow:0 1px 0 var(--bright)}
+.field [aria-invalid]{border-bottom-style:dashed;border-color:var(--pale)}
+.drawer .miss{font-size:max(12px,.95*var(--u));line-height:1.4;color:var(--pale);margin-top:.4rem}
+.miss:empty{display:none}
+
+/* ---------- The step names, the buttons, the footer line ---------- */
+/* In a window lower than its page the bar stays at the window's bottom and the page scrolls behind it, so Next is always in
+   reach. (At 1000px and under only its row of buttons does: see the small windows.) */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 2.4rem;align-items:end;padding:.95rem var(--edge) .8rem;color:var(--ivory)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.7rem}
+.rail button{display:flex;align-items:flex-end;font-size:max(12px,.98rem);line-height:1.2;color:#b9b3a6;padding-bottom:.6rem;border-bottom:2px solid #3a3936;transition:color .3s,border-color .3s}
+.rail button:hover{color:var(--white)}
+.rail .done{border-color:#8d7650}
+.rail [aria-current]{color:var(--white);border-color:var(--bright)}
+.ctl{display:flex;gap:.6rem}
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:2rem;font-size:max(12px,.82rem);color:#9a958a}
+.foot button{color:var(--ivory);border-bottom:1px solid var(--nhair)}
+.foot button:hover{color:var(--white);border-color:var(--bright)}
+body:not([data-view="start"],[data-view="sources"]) .bar{position:sticky;bottom:0;z-index:6;background:var(--onyx)}
+/* Whatever the keyboard's focus lands on comes to rest above it. */
+:is(.pagebox,.panelbox) :is(a,button,select,input,[tabindex]){scroll-margin-bottom:var(--bar)}
+
+/* ---------- Start and Sources: light edge to edge, with no panel and no steps ---------- */
+body:is([data-view="start"],[data-view="sources"]) :is(#panel,.rail,.ctl){display:none}
+body:is([data-view="start"],[data-view="sources"]) main{padding-left:0}
+body:is([data-view="start"],[data-view="sources"]) #page{grid-column:1/-1}
+body:is([data-view="start"],[data-view="sources"]) .pagebox{padding-left:var(--edge);padding-right:var(--edge)}
+/* Sources can be longer than the window. */
+body[data-view="sources"]{height:auto}
+
+/* ---------- Sources: a list that stays in the window, and beside it the entries, where on the left and what on the right ---------- */
+body[data-view="sources"] #page{overflow:visible}   /* or the list couldn't stay */
+.src-page{padding-bottom:3rem}
+.src-page .head{height:auto;padding-bottom:2.4rem}
+.shelf{display:grid;grid-template-columns:21rem minmax(0,1fr);column-gap:4.6rem;align-items:start}
+.index{position:sticky;top:0;container-type:inline-size;padding:1.6rem 0;font-size:max(12px,1rem);line-height:1.3}
+.index .pick select{font-size:min(1.9rem,10.2cqi)}
+.index .pick::after{bottom:1.1rem}
+.index .mine{display:block;width:100%;margin:1rem 0 1.1rem;border-color:var(--goldline);color:var(--gold);font-weight:500;white-space:normal}
+.index .mine:hover{background:#fffdf8;border-color:var(--gold)}
+.index :is(.parts,.places) button{padding:.24rem 0;color:var(--soft);transition:color .2s}
+.index :is(.parts,.places) button:hover{color:var(--gold)}
+.parts{display:grid;justify-items:start;border-top:1px solid var(--hair);padding:.55rem 0}
+.places{display:block;columns:2;column-gap:1rem;border-top:1px solid var(--hair);padding-top:.55rem}
+.index .places button{display:block;width:100%}
+.places abbr{display:none;text-decoration:none}
+.index .places [aria-current]{font-weight:600;color:var(--gold)}
+.entries{min-width:0}
+.entries h2{font:300 2.5rem/1.1 var(--serif);letter-spacing:-.016em;padding:1.6rem 0 0}
+.entries h2:not(:first-child),.entries>*+section:not(.of)>h2{padding-top:4.4rem}
+.src-page :is(h1,h2,h3):focus{outline-offset:.3rem}
+.about{font-size:1.1rem;line-height:1.5;color:var(--soft);margin-top:.6rem}
+.entries .group h3{font:500 max(12px,1.02rem)/1.3 var(--sans);color:var(--gold);padding:2rem 0 .7rem}
+.rule-from{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:.4rem 2.6rem;border-top:1px solid var(--hair);padding:1.05rem 0 1.25rem}
+.from{font-size:1.08rem;line-height:1.45}
+.from .statute-cite{color:var(--gold)}
+.from a,.case a{color:var(--gold);border-bottom:1px solid var(--hair)}
+:is(.from,.case) a:hover{border-color:var(--gold)}
+.entries :is(.when,.src){font-size:max(12px,.95rem);line-height:1.5;color:var(--mute);margin:0;padding:.3rem 0 0;text-wrap:pretty}
+.what{display:grid;gap:1.05rem;align-content:start}
+.what>.when{padding:.1rem 0 0}
+.what p{font-size:1.12rem;line-height:1.5;color:var(--ink);max-width:52rem;text-wrap:pretty}
+.what b{font-weight:500}
+.what :is(.rule,.case) span{color:var(--mute)}
+.what .quoted{font:300 1.32rem/1.42 var(--serif);margin-top:.12rem}
+.there{line-height:1.25;color:var(--gold);border-bottom:1px solid var(--hair);white-space:nowrap}
+.there:hover{border-color:var(--gold)}
+.of{padding-top:2.5rem}
+.of h3{display:flex;align-items:baseline;gap:1rem;font:300 1.95rem/1.15 var(--serif);letter-spacing:-.012em;padding-bottom:.7rem}
+.of.yours h3::after{content:"Your state";font:500 max(12px,.95rem)/1.2 var(--sans);letter-spacing:0;color:var(--gold)}
+.of.yours .rule-from{border-color:var(--goldline)}
+.figures table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:1.06rem;line-height:1.45}
+.figures :is(th,td){font-weight:400;vertical-align:baseline;border-top:1px solid var(--hair);padding:.6rem 1.8rem .6rem 0}
+.figures thead th{border:0;padding:0 1.8rem .4rem 0;font-size:max(12px,.95rem);color:var(--mute)}
+.figures tbody th{font:300 1.45rem/1.2 var(--serif);font-variant-numeric:lining-nums}
+.figures td{color:var(--soft)}
+.figures thead th:nth-child(1){width:13rem}.figures thead th:nth-child(2){width:12rem}.figures thead th:nth-child(3){width:11.5rem}
+.figures .origin{padding-right:0;text-wrap:pretty}
+.figures .now th{font-size:2.3rem;letter-spacing:-.02em;color:var(--gold)}
+.figures .now td{color:var(--ink)}
+/* A window under 847 px high: the list closes up. It's still whole down to 708 px. */
+@media (max-height:846px){.index{padding:1rem 0}.index .mine{margin:.7rem 0 .8rem;padding:.4rem .95rem}.index :is(.parts,.places) button{padding:.09rem 0}.index :is(.parts,.places){padding:.4rem 0}}
+/* Lower than that, or a laptop at 150% zoom: the states' letters stand in for their names, so the list is whole in the
+   window again. */
+@media (max-height:707px),(max-width:1000px){
+  .places{columns:auto;display:grid;grid-template-columns:repeat(7,auto);justify-content:space-between}
+  .index .places button{padding:.24rem 0}
+  .places span{display:none}.places abbr{display:block}
+}
+@media (max-width:1000px){
+  .shelf{grid-template-columns:11.4rem minmax(0,1fr);column-gap:2.4rem}
+  .index{padding:1.2rem 0}.index .mine{margin:.8rem 0}
+  .parts{gap:.3rem}.places{grid-template-columns:repeat(5,auto);gap:0}
+  .rule-from{grid-template-columns:minmax(0,14.5rem) minmax(0,1fr);column-gap:1.8rem}
+  .figures :is(th,td){padding-right:1rem}.figures .now th{font-size:1.7rem}.figures thead th:nth-child(1){width:9.6rem}
+}
+
+/* The opening. The statement, then the picture down to the four chapters. */
+/* --under: the space under it, before the picture. */
+.opening{--under:1.6rem;flex:1;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
+.opening .head{height:auto}
+.opening .kicker{font-size:1.3rem}
+/* Its second sentence starts where the second building does (--ira), so each stands over its own. */
+.opening .stmt{font-size:min(6.05cqi,9.6vh);line-height:1;margin:1.1rem 0 0;text-wrap:wrap}
+.opening .stmt span{display:inline-block;min-width:calc(var(--ira) - .23em)}
+.opening .head{position:relative}
+.opening .pic{isolation:isolate;margin-top:var(--under)}
+/* The line under the headline stands over the 401(k), level with the picker over the IRA. The claims start under both. */
+.opening .lede{position:absolute;top:calc(100% + var(--under));left:0;width:calc(var(--ira) - 1.8rem);text-wrap:balance;z-index:1}
+/* The picker and its answer stand over the IRA, the building whose roof they change. The claims start under them. */
+.fore{position:absolute;top:0;left:var(--ira);right:0;z-index:1}
+.opening .pic svg{clip-path:polygon(-10% calc(var(--told) + .9rem),var(--ira) calc(var(--told) + .9rem),var(--ira) calc(var(--fore) + .9rem),110% calc(var(--fore) + .9rem),110% 102%,-10% 102%)}
+/* The link to the amounts, under the money it's about, in the size of the picture's labels (--big). */
+.given{position:absolute;left:var(--ira);z-index:1;font-size:calc(max(12px,1.02rem)*var(--big));line-height:1.18;color:var(--soft);border-bottom:1px solid var(--goldline);transition:color .2s}
+.given:hover{color:var(--gold)}
+/* One state's picture giving way to another's: the two add up, so what they share stays as it is. */
+.opening .pic .old+svg{mix-blend-mode:plus-lighter}
+.opening .pick{width:min(100%,27rem)}
+.answer{display:flex;align-items:baseline;gap:1.5rem;margin-top:1rem}
+.answer .big{flex:none;font:300 3.4rem/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.answer .gold{color:var(--gold)}
+.answer p{font-size:1.25rem;line-height:1.42;color:var(--soft);text-wrap:balance}
+/* A wide window has the room for them side by side, and less height to spare. */
+@media (min-width:1100px) and (min-aspect-ratio:3/2){
+  .fore{display:grid;grid-template-columns:21rem minmax(0,1fr);column-gap:2.2rem;align-items:start}
+  .fore .answer{display:block;margin-top:.1rem}
+  .fore .answer .big{display:block;font-size:3.1rem}
+  .fore .answer p{font-size:1.15rem;margin-top:.45rem}
+}
+.doors{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8rem;padding-top:1.2rem}
+.door{display:flex;flex-direction:column;border-top:1px solid var(--goldline);padding:.8rem 0 .6rem;text-align:left}
+.door b{display:block;font:300 1.9rem/1.2 var(--serif);letter-spacing:-.01em;transition:color .2s}
+.door span{display:block;font-size:max(12px,1.08rem);line-height:1.4;color:var(--soft);margin-top:.15rem;text-wrap:pretty}
+.door:hover b{color:var(--gold)}
+
+/* ---------- Motion, small windows ---------- */
+.fade>*{animation:fade .55s var(--ease) both}   /* fadeIn waits for it by this name */
+@keyframes fade{from{opacity:0}}
+@media (max-height:820px){
+  .head{height:12.4rem}.stmt{font-size:3rem}.pagebox{padding-top:1.6rem}.panelbox{--above:1.6rem;--gap:1.1rem;padding-bottom:.6rem}.opens{--off:.4rem;--under:.7rem}.fig .n{font-size:min(3.1rem,19cqi)}.fig .n.long{font-size:min(2.7rem,16cqi)}
+  .rows{gap:.45rem}.rows em{line-height:1.36}.src{padding-top:.3rem;line-height:1.4}
+}
+/* About 1280×720, 1920×1080 at 150% zoom: the panel is full, so a row marked roomy keeps its name and drops its sentence. */
+@media (min-width:1001px) and (max-height:740px){
+  .rows .roomy{display:none}.panelbox{--gap:1rem}.opens{--off:.25rem;--under:.5rem}
+  .keeps li{font-size:13px;line-height:1.36}.keeps b{display:inline;font-size:1em}
+  /* Start: what's around the picture gives it the height Maine's labels take, so every state has one ground here too. */
+  body[data-view="start"] .pagebox{padding-top:1.2rem;padding-bottom:.6rem}
+  .opening .stmt{margin-top:.7rem}.opening{--under:.9rem}.doors{padding-top:.5rem}.door{padding:.55rem 0 .2rem}
+}
+/* Lower than the page can be: the window scrolls, and the bar stays at its bottom (at most this high). A drawer ends above
+   it. */
+@media (max-height:719px),(max-width:1199px) and (max-height:900px){:root{--bar:6.8rem}}
+/* About 1093×614 or 1067×800, one zoom step on a small laptop: narrow as well as low. The words over a picture take more
+   lines and Start's answer stands under its picker, so the page is taller, and taller still for fifty-one roofs. The other
+   chapters are as short as their pictures allow (--low, and the tabs on top of it): in Present, with nothing scrolled, the
+   headline and all of the money are above the bar. */
+@media (min-width:1001px) and (max-width:1199px) and (max-height:900px){
+  body{--low:66rem;min-height:max(100vh,var(--low));height:max(100vh,var(--low))}.head{height:14.7rem}
+  body[data-view="state"]:has(.map){--low:72rem}
+  body[data-view="move"]{--low:calc(56.6rem + var(--tabs))}body[data-view="add"]{--low:calc(52.2rem + var(--tabs))}body[data-view="keep"]{--low:calc(61.4rem + var(--tabs))}
+  :is([data-view="move"],[data-view="add"],[data-view="keep"]) .pagebox .stmt{font-size:2.7rem}:is([data-view="move"],[data-view="add"],[data-view="keep"]) .pagebox .lede{font-size:1.1rem}
+  /* Height a window has beyond that goes to the headline first: a sentence of one line more has its room. */
+  body[data-view="move"] .head{height:clamp(13.6rem,100vh - 43rem,15.6rem)}body[data-view="add"] .head{height:clamp(11rem,100vh - 41.2rem,13rem)}
+}
+/* Wider and as low, about 1366×641 or 1280×633: What you add is the one with money behind the bar there. */
+@media (min-width:1200px) and (max-height:719px){body.presenting[data-view="add"]{min-height:max(100vh,53.7rem);height:max(100vh,53.7rem)}}
+/* The statute's page ends where the bar begins, so a phrase and its answer are on screen together. */
+@media (min-width:1001px) and (max-height:900px){body[data-view="state"]:has(.laws){min-height:max(100vh,46rem);height:max(100vh,46rem)}}
+/* About 911×512: a laptop at 150% zoom. The step names get a row to themselves, and only the buttons under them stay at the
+   window's bottom, over the panel's column and no wider: the whole bar would hide too much of the page. */
+@media (max-width:1000px){
+  body{min-height:max(100vh,67rem);height:max(100vh,67rem)}
+  body:not([data-view="start"],[data-view="sources"]){grid-template-rows:auto minmax(0,1fr) auto auto auto}
+  body:not([data-view="start"],[data-view="sources"]) .bar{display:contents}
+  .rail{padding:.95rem var(--edge) 0}.rail button{scroll-margin-bottom:var(--bar)}.ctl{position:sticky;bottom:0;z-index:6;justify-self:end;width:22.2rem;justify-content:flex-end;padding:.4rem var(--edge) .4rem 0;background:var(--onyx)}
+  body:not([data-view="start"],[data-view="sources"]) .foot{padding:0 var(--edge) .8rem}
+  :root{--edge:2rem;--u:1rem;--bar:3.2rem}main{grid-template-columns:minmax(0,1fr) 22.2rem}
+  .pagebox{padding:1.8rem 1.8rem .8rem}.panelbox{--above:1.6rem;padding:var(--above) var(--edge) 1rem 1.8rem}.drawer{padding-left:1.8rem}.shutbar{margin-left:-1.8rem;padding-left:1.8rem}.shutbar .kicker{font-stretch:100%;letter-spacing:.06em}.head{height:18rem}.stmt{font-size:2.7rem}.lede{font-size:1.1rem}.fig .n{font-size:min(3rem,19cqi)}.fig .n.long{font-size:min(2.6rem,16cqi)}
+  /* What's under the page, all of it (at most 10rem), is taller than the header: a drawer leaves room for that instead. */
+  .drawer{height:min(100%,100vh - max(10rem,var(--top) + var(--bar)))}
+  /* Your state. Fifty-one roofs take more room than this. The statute's page ends where the window does, with only the step
+     names below it, so a phrase and its answer are on screen however far the window is scrolled. */
+  body[data-view="state"]{min-height:max(100vh,78rem);height:max(100vh,78rem)}.heading .head{height:8.7rem}
+  body[data-view="state"]:has(.laws){min-height:100vh;height:auto;grid-template-rows:auto auto auto auto 1fr}
+  body[data-view="state"]:has(.laws) main{height:max(27rem,min(100vh,max(78rem,100vh) - 10rem) - var(--top))}
+  .roofs{margin-right:-.9rem}
+  /* District of Columbia is on two lines here. Its box is no wider than they are, so its frame keeps clear of the next roof. */
+  .roofs [data-code="DC"] .called{max-width:6rem}
+  /* What you add: no more than two lines of headline and two under it, or one and three, so the plates start higher. */
+  body[data-view="add"] .head{height:12.4rem}
+  .list{gap:.8rem}.rows{gap:.4rem}.src{padding-top:0}
+  body[data-view="start"]{min-height:max(100vh,70rem);height:max(100vh,70rem)}
+  .answer{margin-top:.8rem;gap:1.2rem}.answer .big{font-size:2.9rem}.answer p{font-size:1.1rem}
+}
+/* The two narrow windows when they're low too: the picker is one line, its label beside the name, in every chapter. */
+@media (max-width:1199px) and (max-height:719px){
+  .panelbox .pick{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:0 .5rem;align-items:baseline}
+  .panelbox .pick select{font-size:1.3rem;padding-bottom:.1rem}.panelbox .pick::after{bottom:.75rem}
+}
+/* Your state in any low window: the statute gets the room, and everything around it takes less. */
+@media (max-height:719px){
+  .picks{gap:.35rem}
+  body[data-view="state"] .pagebox{padding-top:1.3rem;padding-bottom:.6rem}
+  body[data-view="state"] .panelbox{--above:1.05rem;--gap:.5rem;padding-bottom:.6rem}
+  body[data-view="state"] .opens{--off:.25rem;--under:.35rem}
+  .heading:has(+.stage .laws) .head{height:7rem}.heading:has(+.stage .laws) .stmt{font-size:min(2.6rem,4.75cqi);margin:.5rem 0 .45rem}.heading:has(+.stage .laws) .lede{font-size:1rem;line-height:1.4}
+  /* Two statutes: the line under the headline makes way for the words. */
+  .heading:has(+.stage .two) .head{height:4.7rem}.heading:has(+.stage .two) .lede{display:none}
+  .law h2{font-size:1.45rem;padding-bottom:.45rem;gap:0 .9rem}
+  .long.up .read{--up:1rem}.long.down .read{--down:1rem}
+  .band{padding-top:1rem}.gloss::before{margin-bottom:.75rem}.more{top:.05rem;padding:.2rem .6rem}
+  .gloss strong{font-size:2rem}.gloss p{font-size:1.08rem;line-height:1.4;margin-top:.2rem}
+  .laws.two{column-gap:4rem}.law+.law::before{left:-2.5rem}
+  .two .gloss strong{font-size:1.45rem}.two .gloss p{font-size:1rem;line-height:1.36}
+  .asks{gap:.35rem}.ask,.asks .names{gap:0 .9rem}.two .ask strong{font-size:1.12rem}
+}
+/* The smallest: the panel's five answers all end above the buttons, and share out what room is left between them.
+   (main: a printed page keeps its own.) */
+@media (max-width:1000px) and (max-height:719px){
+  body[data-view="state"] main .panelbox{padding-bottom:calc(var(--bar) + .3rem)}
+  main .asks{flex:1;align-content:space-between;gap:.1rem}main .ask{gap:.05rem .9rem}main .ask>span{line-height:1.25}main .ask strong{font-size:1.7rem;line-height:1.08}main .two .ask{row-gap:0}main .two .ask strong{font-size:1.12rem;line-height:1.12}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
