@@ -10,7 +10,7 @@ creditors out. In the IRA, the answer depends on the state. The page shows, for 
 
 The dollar amounts are samples and can be changed on the page.
 
-**This is a draft for review. No attorney has reviewed it.** Laws and court decisions change, and how they apply depends on
+**No attorney has reviewed this page.** Laws and court decisions change, and how they apply depends on
 the facts.
 
 ## Where the law and the figures come from

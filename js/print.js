@@ -9,20 +9,14 @@ var buildPrint;
   const PAGES = [['crossing', 'move', 1], ['roofs', 'move', 3], ['statute', 'state', 6], ['weigh', 'add', 6], ['keep', 'keep', 5]];
   const MAP = ['map', 'state', 7];
 
-  /* The page's own footer line, and what stands beside it, without the button. */
-  function footWords() {
-    const [line, beside] = document.querySelectorAll('.foot > span');
-    return [line.textContent.trim(), [...beside.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').replace(/[·\s]+$/, '').trim()];
-  }
-
-  /* An empty page: whose law it is and when it was read at the top, the footer line, and between them a chapter's two boxes. */
+  /* An empty page: whose law it is and when it was read at the top, the page's own footer line, and between them a chapter's two boxes. */
   function addSheet(box, name) {
-    const rec = STATES[Choice.state], [line, beside] = footWords(), sheet = document.createElement('section');
+    const rec = STATES[Choice.state], line = document.querySelector('.foot > span').textContent.trim(), sheet = document.createElement('section');
     sheet.className = 'sheet'; sheet.dataset.sheet = name;
     sheet.innerHTML = `<header class="ptop"><svg class="pseal" viewBox="-52 -52 104 104"></svg><span class="word"><b>A.A.I.</b> Research Intelligence</span><span class="tool">What Stays Protected</span>
       <p><b>${escHtml(rec.name)} law</b><span>Read on ${longDate(rec.read)}</span></p></header>
       <div class="ppage pagebox"></div><aside class="ppanel panelbox"></aside>
-      <footer class="pfoot"><span>${escHtml(line)}</span><span>${beside ? escHtml(beside) + ' · ' : ''}<span class="pnum"></span></span></footer>`;
+      <footer class="pfoot"><span>${escHtml(line)}</span><span class="pnum"></span></footer>`;
     drawSeal(sheet.querySelector('.pseal'));
     box.append(sheet);
     return sheet;
